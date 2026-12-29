@@ -1,0 +1,138 @@
+<!--
+  Mini-SOC Cloud - Regles de detection personnalisees (v3, champs a plat)
+  Les evenements sont fournis a plat par feed_cloudtrail.py (champs scalaires),
+  pour eviter les rejets de l'indexeur Wazuh. Toutes les regles se branchent
+  sur 80200 (base AWS : integration=aws). MITRE ATT&CK v20.1.
+-->
+<group name="minisoc,aws,">
+
+  <rule id="100100" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^CreateUser$</field>
+    <description>Mini-SOC: creation d'un utilisateur IAM ($(aws.targetUserName))</description>
+    <mitre><id>T1136.003</id></mitre>
+  </rule>
+
+  <rule id="100101" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^CreateAccessKey$</field>
+    <description>Mini-SOC: creation d'une cle d'acces pour $(aws.targetUserName) par $(aws.userName)</description>
+    <mitre><id>T1098.001</id></mitre>
+  </rule>
+
+  <rule id="100102" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^CreateLoginProfile$</field>
+    <description>Mini-SOC: ajout d'un mot de passe console a $(aws.targetUserName)</description>
+    <mitre><id>T1098.001</id></mitre>
+  </rule>
+
+  <rule id="100103" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^AttachUserPolicy$</field>
+    <description>Mini-SOC: privileges attaches a $(aws.targetUserName) ($(aws.policyArn))</description>
+    <mitre><id>T1098.003</id></mitre>
+  </rule>
+
+  <rule id="100104" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^PutUserPolicy$</field>
+    <description>Mini-SOC: droits ajoutes directement a $(aws.targetUserName)</description>
+    <mitre><id>T1098.003</id></mitre>
+  </rule>
+
+  <rule id="100105" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^UpdateAssumeRolePolicy$</field>
+    <description>Mini-SOC: role $(aws.roleName) ouvert a un autre compte</description>
+    <mitre><id>T1098</id></mitre>
+  </rule>
+
+  <rule id="100106" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^StopLogging$</field>
+    <description>Mini-SOC: arret de la journalisation CloudTrail par $(aws.userName)</description>
+    <mitre><id>T1685.002</id></mitre>
+  </rule>
+
+  <rule id="100107" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^DeleteTrail$</field>
+    <description>Mini-SOC: suppression (tentee) d'un journal CloudTrail par $(aws.userName)</description>
+    <mitre><id>T1685.002</id></mitre>
+  </rule>
+
+  <rule id="100108" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^PutEventSelectors$</field>
+    <description>Mini-SOC: modification des evenements enregistres par CloudTrail</description>
+    <mitre><id>T1685.002</id></mitre>
+  </rule>
+
+  <rule id="100109" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^PutBucketPolicy$</field>
+    <description>Mini-SOC: modification de la politique du bucket $(aws.bucketName)</description>
+    <mitre><id>T1537</id></mitre>
+  </rule>
+
+  <rule id="100110" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^DeletePublicAccessBlock$</field>
+    <description>Mini-SOC: protection anti-acces public retiree ($(aws.bucketName))</description>
+    <mitre><id>T1530</id></mitre>
+  </rule>
+
+  <rule id="100111" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^GetSecretValue$</field>
+    <description>Mini-SOC: lecture d'un secret (Secrets Manager) par $(aws.userName)</description>
+    <mitre><id>T1555.006</id></mitre>
+  </rule>
+
+  <rule id="100112" level="8">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^ConsoleLogin$</field>
+    <field name="aws.mfaUsed">^No$</field>
+    <description>Mini-SOC: connexion console sans MFA ($(aws.userName)) depuis $(aws.sourceIPAddress)</description>
+    <mitre><id>T1078.004</id></mitre>
+  </rule>
+
+  <rule id="100113" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^AuthorizeSecurityGroupIngress$</field>
+    <description>Mini-SOC: ouverture d'un pare-feu (security group)</description>
+    <mitre><id>T1686.001</id></mitre>
+  </rule>
+
+  <rule id="100115" level="7">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.errorCode">^AccessDenied</field>
+    <description>Mini-SOC: acces refuse ($(aws.eventName)) pour $(aws.userName)</description>
+    <mitre><id>T1580</id></mitre>
+  </rule>
+
+  <rule id="100116" level="10">
+    <if_sid>80200</if_sid>
+    <field name="aws.source">cloudtrail</field>
+    <field name="aws.eventName">^DeleteBucket$</field>
+    <description>Mini-SOC: suppression du bucket S3 $(aws.bucketName) par $(aws.userName)</description>
+    <mitre><id>T1485</id></mitre>
+  </rule>
+
+</group>
